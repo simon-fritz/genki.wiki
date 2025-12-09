@@ -1,0 +1,30 @@
+**Card Model & Spaced Repetition**
+
+- **Concepts**: 
+  - A **deck** (`Deck`) groups cards for one user; fields: `name`, `description`, timestamps. Owned via `user` FK; isolated per user.
+  - A **card** (`Card`) is a prompt/answer pair with spaced-repetition state. Owned via `owner` FK, optionally linked to a deck.
+- **Relationships**: Users → many decks (`user.decks`); decks → many cards (`deck.cards`); cards always belong to a user, even if not assigned to a deck. Queries and serializers enforce ownership to prevent cross-user access.
+- **Spaced repetition data** (stored on each card):
+  - `due_at`: next review time (tz-aware).
+  - `interval`: days until next review.
+  - `ease_factor`: float driver for interval growth.
+  - `repetitions`: consecutive successful reviews.
+  - `lapses`: failed reviews count.
+- **Progress tracking & scheduling**:
+  - `GET /api/cards/due/` returns cards whose `due_at <= now` for the requester (`CardManager.due_for_user`).
+  - `POST /api/cards/{id}/review/` accepts a rating 0–3. Simplified SM-2 logic:
+    - Ratings <2: reset repetitions, increment lapses, interval = 1 day.
+    - Ratings ≥2: increment repetitions; intervals of 1 day (first), 3 days (second), then `interval * ease_factor` (min 1).
+    - Ease factor adjusts per SM-2 formula; floored at 1.3 to avoid collapse.
+    - `due_at` set to `now + interval days`; card saved and returned.
+- **Why this model**:
+  - Per-card state (interval/ease/repetitions) keeps scheduling transparent and debuggable without extra tables or background jobs.
+  - User/deck ownership on every query keeps multi-tenant isolation simple and avoids global joins.
+  - The simplified SM-2 variant balances implementation clarity with proven retention behavior, suitable for early-stage product tuning.
+- **Trade-offs / constraints**:
+  - Simplicity over full SM-2 nuances (no leech handling, no per-session batching); intervals are integer days—good enough for web/mobile cadence but coarser than hour-level schedulers.
+  - Using SQLite by default is fine for dev; for scale, move to a DB with better concurrency and indexing on `owner`, `due_at`.
+  - All scheduling happens on review writes; no background rebalancing—keeps ops light but means logic lives in the request path.
+- **How it supports learning**:
+  - Storing ease/interval per card enables personalized spacing that lengthens with success and shortens after lapses.
+  - `due_at` filtering provides a clean “study queue” API surface for clients to fetch what matters now, keeping UX focused on timely reviews.

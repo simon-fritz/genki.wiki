@@ -2,7 +2,7 @@
 
 - **Concepts**: 
   - A **deck** (`Deck`) groups cards for one user; fields: `name`, `description`, timestamps. Owned via `user` FK; isolated per user.
-  - A **card** (`Card`) is a prompt/answer pair with spaced-repetition state. Owned via `owner` FK, optionally linked to a deck.
+  - A **card** (`Card`) is a prompt/answer pair with spaced-repetition state. Owned via `owner` FK, and linked to a deck.
 - **Relationships**: Users → many decks (`user.decks`); decks → many cards (`deck.cards`); cards always belong to a user, even if not assigned to a deck. Queries and serializers enforce ownership to prevent cross-user access.
 - **Spaced repetition data** (stored on each card):
   - `due_at`: next review time (tz-aware).

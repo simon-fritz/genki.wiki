@@ -1,26 +1,85 @@
-**Card Model & Spaced Repetition**
+# Card Model & Spaced Repetition
 
-- **Concepts**: 
-  - A **deck** (`Deck`) groups cards for one user; fields: `name`, `description`, timestamps. Owned via `user` FK; isolated per user.
-  - A **card** (`Card`) is a prompt/answer pair with spaced-repetition state. Owned via `owner` FK, and linked to a deck.
-- **Relationships**: Users → many decks (`user.decks`); decks → many cards (`deck.cards`); cards always belong to a user, even if not assigned to a deck. Queries and serializers enforce ownership to prevent cross-user access.
-- **Spaced repetition data** (stored on each card):
-  - `due_at`: next review time (tz-aware).
-  - `interval`: days until next review.
-  - `ease_factor`: float driver for interval growth.
-  - `repetitions`: consecutive successful reviews.
-  - `lapses`: failed reviews count.
-- **Progress tracking & scheduling**:
-  - `GET /api/cards/due/` returns cards whose `due_at <= now` for the requester (`CardManager.due_for_user`).
-  - `POST /api/cards/{id}/review/` accepts a rating 0–3. Simplified SM-2 logic:
-    - Ratings <2: reset repetitions, increment lapses, interval = 1 day.
-    - Ratings ≥2: increment repetitions; intervals of 1 day (first), 3 days (second), then `interval * ease_factor` (min 1).
-    - Ease factor adjusts per SM-2 formula; floored at 1.3 to avoid collapse.
-    - `due_at` set to `now + interval days`; card saved and returned.
-- **Why this model**:
-  - Per-card state (interval/ease/repetitions) keeps scheduling transparent and debuggable without extra tables or background jobs.
-  - User/deck ownership on every query keeps multi-tenant isolation simple and avoids global joins.
-  - The simplified SM-2 variant balances implementation clarity with proven retention behavior, suitable for early-stage product tuning.
-- **How it supports learning**:
-  - Storing ease/interval per card enables personalized spacing that lengthens with success and shortens after lapses.
-  - `due_at` filtering provides a clean “study queue” API surface for clients to fetch what matters now, keeping UX focused on timely reviews.
+This page describes how decks and cards are modeled, how ownership is enforced, and how reviews update a card’s schedule.
+
+---
+
+## Core concepts
+
+### Deck (`Deck`)
+A deck groups cards for a single user.
+
+**Fields**
+- `name`
+- `description`
+- `created_at`, `updated_at`
+
+**Ownership**
+- `user` (FK) → decks are fully isolated per user.
+
+### Card (`Card`)
+A card is a prompt/answer pair plus its spaced-repetition state.
+
+**Fields**
+- `prompt`, `answer` (or equivalent)
+- `owner` (FK)
+- `deck` (FK, optional)
+
+**Notes**
+- A card always belongs to a user (`owner`), even if it’s not assigned to a deck.
+
+---
+
+## Spaced repetition state (stored on each card)
+
+- `due_at` (tz-aware): next time the card should be reviewed
+- `interval` (days): current spacing interval
+- `ease_factor` (float): drives interval growth
+- `repetitions` (int): consecutive successful reviews
+- `lapses` (int): number of failed reviews
+
+---
+
+## API behavior
+
+### Study queue
+`GET /api/cards/due/`  
+Returns cards for the requester where `due_at <= now` (via `CardManager.due_for_user`).
+
+### Reviewing a card
+`POST /api/cards/{id}/review/` with a **rating 0–3**  
+Applies a simplified SM-2 update:
+
+**If rating < 2 (fail)**
+- `repetitions = 0`
+- `lapses += 1`
+- `interval = 1`
+
+**If rating ≥ 2 (pass)**
+- `repetitions += 1`
+- Interval rules:
+  - 1st success → `interval = 1`
+  - 2nd success → `interval = 3`
+  - 3rd+ success → `interval = max(1, interval * ease_factor)`
+
+**Ease factor**
+- Adjusted using the SM-2 formula
+- Floored at **1.3** to avoid collapse
+
+**Scheduling**
+- `due_at = now + interval days`
+- Card is saved and returned.
+
+---
+
+## Why this design
+
+- **Per-card state** keeps scheduling transparent and easy to debug (no extra scheduling tables or background jobs).
+- **Ownership baked in** (deck + card) keeps multi-tenant isolation simple and avoids accidental global joins.
+- **Simplified SM-2** is predictable and easy to tune while still grounded in a proven spacing approach.
+
+---
+
+## Diagram
+
+> *(Insert draw.io diagram here: User ↔ Deck ↔ Card, plus Card scheduling fields + review flow)*

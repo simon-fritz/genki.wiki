@@ -1,13 +1,47 @@
-**Authentication Setup**
+# Authentication (JWT)
 
-- **What we use**: Stateless JWT auth via `rest_framework_simplejwt` (Bearer tokens). Default Django `User` model; no custom user tables. DRF views live in `accounts` with OpenAPI docs from `drf_yasg`.
-- **Why this fits**: Matches API-first backend plus SPA/mobile-friendly client—no server-side sessions or CSRF coupling. Works with DRF’s `DEFAULT_AUTHENTICATION_CLASSES` set to JWT; minimal infra (just secret-signing with `SECRET_KEY` from env). Token rotation/blacklisting built into SimpleJWT gives enough revocation without standing up OAuth.
-- **Libraries chosen**: `rest_framework_simplejwt` for mature JWT handling (rotation, blacklist, configurable lifetimes), DRF for view/serializer plumbing, `drf_yasg` to surface the Bearer scheme in docs.
-- **High-level flow**: 
-  - `POST /api/auth/register/` creates a `User` after password validation.
-  - `POST /api/auth/login/` accepts username or email + password, issues access (2h) and refresh (1d) tokens; payload also returns basic user info.
-  - Authenticated calls send `Authorization: Bearer <access>`.
-  - `POST /api/auth/refresh/` rotates refresh + access (blacklisting old refresh).
-  - `GET /api/auth/user/` returns the current user (requires valid access).
-- **Identity storage/checks**: JWT carries `user_id`; DRF’s `JWTAuthentication` sets `request.user`. No cookies/sessions are relied on for API auth; per-view permissions enforce `IsAuthenticated` where needed (e.g., decks/cards/agents).
-- **Security considerations**: Keep `DJANGO_SECRET_KEY` and JWT signing key in env files (not in repo). Access tokens are short-lived; refresh rotation is on with blacklist enabled. Clients must store tokens securely (e.g., not in plain local storage if XSS risk). HTTPS is assumed to protect Authorization headers. No password reuse on login responses; only tokens + minimal user profile are returned.
+We use **stateless Bearer-token authentication** with **Django REST Framework** + **SimpleJWT**.
+
+- No Django sessions
+- No auth cookies
+- No CSRF coupling for API calls
+- Uses the default Django `User` model (no custom user tables)
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/997cea6c-cac8-48d7-9134-ee48ef784292"
+       alt="JWT drawio"
+       width="700" />
+</p>
+
+---
+
+
+## Quick start (for client devs)
+
+### Tokens
+Login returns two tokens:
+
+- **Access token** (lifetime: **2 hours**) → send on every authenticated request
+- **Refresh token** (lifetime: **1 day**) → used to obtain a new access token when access expires
+
+### Header format
+
+```http
+Authorization: Bearer <access_token>
+```
+
+### When access expires
+1. Call **refresh** with your refresh token
+2. Store the **new refresh token** (rotation!)
+3. Retry the original request with the new access token
+
+---
+
+## Endpoints
+
+| Method | Path | Auth required | Purpose |
+|---|---|---:|---|
+| POST | `/api/auth/register/` | No | Create a user (password validated) |
+| POST | `/api/auth/login/` | No | Login with **username or email** + password → returns tokens + basic user info |
+| POST | `/api/auth/refresh/` | No | Rotate refresh token + issue new access token (old refresh is blacklisted) |
+| GET | `/api/auth/user/` | Yes | Return the current user (requires valid access token) |

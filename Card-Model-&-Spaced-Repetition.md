@@ -1,5 +1,3 @@
-# Card Model & Spaced Repetition
-
 This page describes how decks and cards are modeled, how ownership is enforced, and how reviews update a card’s schedule.
 
 ---

@@ -46,9 +46,29 @@ A card is a prompt/answer pair plus its spaced-repetition state.
 
 ---
 
-## API behavior
+### Endpoints for Decks and Cards (CRUD-style)
 
-### Endpoints for Decks and Cards
+#### Decks
+- `GET /api/decks/` — list your decks
+- `POST /api/decks/` — create a new deck
+- `GET /api/decks/{id}/` — get one deck
+- `PATCH /api/decks/{id}/` — update a deck (partial update)
+- `DELETE /api/decks/{id}/` — delete a deck
+
+#### Cards
+- `GET /api/cards/` — list your cards (optionally filter by `deck_id`)
+- `POST /api/cards/` — create a new card
+- `GET /api/cards/{id}/` — get one card
+- `PATCH /api/cards/{id}/` — update a card (partial update)
+- `DELETE /api/cards/{id}/` — delete a card
+- `GET /api/cards/due/` — study queue (cards where `due_at <= now`)
+- `POST /api/cards/{id}/review/` — submit a review rating (0–3)
+
+### Spaced repetition algorithm
+
+This uses a simplified SM-2: when you review a card you send a rating from 0–3; ratings 0–1 count as a fail, which resets `repetitions` to 0, increments `lapses`, and sets `interval` to 1 day, while ratings 2–3 count as a pass, which increments `repetitions` and sets the next `interval` to 1 day on the first success, 3 days on the second, and on the third+ success scales the interval by the card’s `ease_factor` (computed via the SM-2 adjustment formula but floored at 1.3); finally the card is scheduled by setting `due_at = now + interval days`, saved, and returned.
+
+### Spaced repetition endpoints
 
 ### Study queue
 `GET /api/cards/due/`  
@@ -57,8 +77,6 @@ Returns cards for the requester where `due_at <= now`.
 ### Reviewing a card
 `POST /api/cards/{id}/review/` with a **rating 0–3**  
 Applies a simplified SM-2 update:
-
-
 
 **If rating < 2 (fail)**
 - `repetitions = 0`

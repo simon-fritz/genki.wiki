@@ -68,11 +68,11 @@ This uses a simplified SM-2: when you review a card you send a rating from 0–3
 
 ### Spaced repetition endpoints
 
-** Study queue **
+**Study queue**
 `GET /api/cards/due/`  
 Returns cards for the requester where `due_at <= now`.
 
-** Reviewing a card **
+**Reviewing a card**
 `POST /api/cards/{id}/review/` with a **rating 0–3**  
 Applies a simplified SM-2 update:
 

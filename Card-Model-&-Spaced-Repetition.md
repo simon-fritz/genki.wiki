@@ -6,6 +6,15 @@ This page describes how decks and cards are modeled, how ownership is enforced, 
 
 ## Core concepts
 
+### Simplified:
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/b7c38a64-9218-4734-b97a-66a6f205eb3b"
+    alt="Objects diagram"
+    width="500"
+  />
+</p>
+
 ### Deck (`Deck`)
 A deck groups cards for a single user.
 

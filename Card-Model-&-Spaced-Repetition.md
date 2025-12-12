@@ -32,10 +32,7 @@ A card is a prompt/answer pair plus its spaced-repetition state.
 **Fields**
 - `prompt`, `answer` (or equivalent)
 - `owner` (FK)
-- `deck` (FK, optional)
-
-**Notes**
-- A card always belongs to a user (`owner`), even if it’s not assigned to a deck.
+- `deck` (FK)
 
 ---
 
@@ -50,6 +47,8 @@ A card is a prompt/answer pair plus its spaced-repetition state.
 ---
 
 ## API behavior
+
+### Endpoints for Decks and Cards
 
 ### Study queue
 `GET /api/cards/due/`  

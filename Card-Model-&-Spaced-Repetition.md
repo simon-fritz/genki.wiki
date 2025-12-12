@@ -52,11 +52,13 @@ A card is a prompt/answer pair plus its spaced-repetition state.
 
 ### Study queue
 `GET /api/cards/due/`  
-Returns cards for the requester where `due_at <= now` (via `CardManager.due_for_user`).
+Returns cards for the requester where `due_at <= now`.
 
 ### Reviewing a card
 `POST /api/cards/{id}/review/` with a **rating 0–3**  
 Applies a simplified SM-2 update:
+
+
 
 **If rating < 2 (fail)**
 - `repetitions = 0`
@@ -77,9 +79,3 @@ Applies a simplified SM-2 update:
 **Scheduling**
 - `due_at = now + interval days`
 - Card is saved and returned.
-
----
-
-## Diagram
-
-> *(Insert draw.io diagram here: User ↔ Deck ↔ Card, plus Card scheduling fields + review flow)*

@@ -72,14 +72,6 @@ Applies a simplified SM-2 update:
 
 ---
 
-## Why this design
-
-- **Per-card state** keeps scheduling transparent and easy to debug (no extra scheduling tables or background jobs).
-- **Ownership baked in** (deck + card) keeps multi-tenant isolation simple and avoids accidental global joins.
-- **Simplified SM-2** is predictable and easy to tune while still grounded in a proven spacing approach.
-
----
-
 ## Diagram
 
 > *(Insert draw.io diagram here: User ↔ Deck ↔ Card, plus Card scheduling fields + review flow)*

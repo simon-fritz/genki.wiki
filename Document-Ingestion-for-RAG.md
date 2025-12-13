@@ -100,7 +100,7 @@ Important: Ensure your Supabase table vector column is configured for dimension 
 
 # Sequence Diagram
 
-<img width="976" height="833" alt="Blank board (1)" src="https://github.com/user-attachments/assets/4e086f71-1aad-4fe2-817f-b2c0cca5a757" />
+<img width="976" height="833" alt="Blank board (2)" src="https://github.com/user-attachments/assets/47399a35-91ba-408a-ada8-4603e6b2bc11" />
 
 # References (Code)
 

@@ -293,6 +293,24 @@ sequenceDiagram
   API->>DB: Update UserProfile.weights using features_used (if auto_tune=true)
   API-->>FE: 200 updated card
 ```
+### Reference(Code)
+
+* Model
+    * `accounts/models.py` → `UserProfile`
+    * `cards/models.py` → `Card.generation_meta`
+* Preferences API
+    * `accounts/views.py` → `preferences` (GET/PATCH + Swagger)
+*Prompt builder
+    * `agent/prompting.py` → `build_style_instructions`
+* Graph usage
+    * `agent/llm_graph.py`
+        * `context_builder_node`: loads profile + builds style instructions
+        * `agent_node`: injects style instructions into system prompt
+        * `tool_node`: sets r`ag_used` when docs are found
+        * `formatter_node`: returns strict JSON (includes generation_meta)
+* Auto-tune
+    * `accounts/services/preferences.py` → weight update logic
+    * `cards/views.py` → inside `review()` triggers tuning
 
 ### Testing (Quick)
 

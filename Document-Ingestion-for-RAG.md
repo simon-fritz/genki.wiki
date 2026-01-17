@@ -102,6 +102,13 @@ Important: Ensure your Supabase table vector column is configured for dimension 
 
 <img width="976" height="833" alt="Blank board (2)" src="https://github.com/user-attachments/assets/47399a35-91ba-408a-ada8-4603e6b2bc11" />
 
+
+# Flow Diagram
+
+<img width="1433" height="594" alt="Sans-titre-2025-11-02-0004" src="https://github.com/user-attachments/assets/dc98b309-7d6c-4454-8af6-ee5a1d9744b1" />
+
+
+
 # References (Code)
 
 * cards/views.py → DeckViewSet.upload_document

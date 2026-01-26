@@ -49,9 +49,6 @@ Error Response (400):
 * Concatenates page texts into one string
 * If no text is extracted → returns a controlled error:
 
-> * Uploaded PDF contains no extractable text.
-    Note: scanned PDFs require OCR (not implemented yet).
-
 ### 3. Chunking Strategy
 
 Uses LangChain RecursiveCharacterTextSplitter:

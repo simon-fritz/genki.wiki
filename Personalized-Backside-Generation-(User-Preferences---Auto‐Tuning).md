@@ -1,4 +1,4 @@
-_This document explains how we store learning preferences, how they are used to build personalized prompts inside the LangGraph workflow, and how preferences can be updated explicitly (user edits) and implicitly (auto-tuning from revision and review ( low facotr ))._
+_This document explains how we store learning preferences, how they are used to build personalized prompts inside the LangGraph workflow, and how preferences can be updated explicitly (user edits) and implicitly (auto-tuning from revision and review ( low factor )._
 
 
 # Overview
